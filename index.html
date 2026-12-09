@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.2.0">
+<link rel="stylesheet" href="style.css?v=1.3.0">
 </head><body>
 <div id="banner" class="banner" hidden></div>
 <header class="top"><small id="today"></small><h1 id="ttl">วันนี้</h1></header>
@@ -24,7 +24,12 @@
   <h2>อานาปานสติ</h2>
   <div class="breath"><div class="circ" id="circ">พร้อม</div><div class="time" id="tm">5:00</div></div>
   <div class="mins" id="mins"></div>
-  <div class="small">หายใจเข้ายาว รู้ว่าหายใจเข้ายาว หายใจออกยาว รู้ว่าหายใจออกยาว ใจหลุดไปคิดก็แค่กลับมาที่ลม</div>
+  <div class="step">
+   <button class="nav" id="stPrev" aria-label="ขั้นก่อน">‹</button>
+   <div class="stx" id="stTxt"></div>
+   <button class="nav" id="stNext" aria-label="ขั้นถัดไป">›</button>
+  </div>
+  <div class="small mute" style="margin-top:6px">ใจหลุดไปคิดก็แค่กลับมาที่ลม ฝึกขั้นไหนคล่องแล้วค่อยไปขั้นถัดไป</div>
   <div class="src">ที่มา: อานาปานสติสูตร มัชฌิมนิกาย อุปริปัณณาสก์ เล่ม 14</div>
   <div class="row"><button class="btn" id="go">เริ่ม</button><button class="btn alt" id="stop" hidden>จบ</button></div>
   <div class="small mute" id="medToday"></div>
@@ -117,6 +122,13 @@
 </section>
 <section class="scr" id="s3">
  <div class="card">
+  <h2>อานาปานสติ 16 ขั้น</h2>
+  <div class="small mute">แตะขั้นที่อยากฝึก แล้วไปที่หน้าวันนี้เพื่อเริ่มจับเวลา</div>
+  <div id="anaList"></div>
+  <div class="small" style="margin-top:10px">อานาปานสติที่เจริญแล้ว ทำให้มากแล้ว ย่อมทำสติปัฏฐาน 4 ให้บริบูรณ์ สติปัฏฐาน 4 ย่อมทำโพชฌงค์ 7 ให้บริบูรณ์ โพชฌงค์ 7 ย่อมทำวิชชาและวิมุตติให้บริบูรณ์</div>
+  <div class="src">ที่มา: อานาปานสติสูตร มัชฌิมนิกาย อุปริปัณณาสก์ เล่ม 14</div>
+ </div>
+ <div class="card">
   <h2>วงจรปฏิจจสมุปบาท</h2>
   <div class="small mute">ทุกข์ไม่ได้เกิดลอยๆ แต่อาศัยกันเกิดขึ้นเป็นลูกโซ่ 12 ข้อ แตะแต่ละข้อเพื่ออ่าน</div>
   <div class="wheel" id="wheel"></div>
@@ -145,6 +157,6 @@
  <button data-go="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.6 5.6l5 5M13.4 13.4l5 5M18.4 5.6l-5 5M10.6 13.4l-5 5"/></svg>ศึกษา</button>
 </nav>
 <div class="toast" id="toast"></div>
-<script src="teachings.js?v=1.2.0"></script>
-<script src="app.js?v=1.2.0"></script>
+<script src="teachings.js?v=1.3.0"></script>
+<script src="app.js?v=1.3.0"></script>
 </body></html>

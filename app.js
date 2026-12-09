@@ -1,6 +1,6 @@
 {
-const VERSION='1.2.0';
-const NEWS='เพิ่มโหมดมืด/สว่าง (หน้าสรุป) หน้าศึกษาวงจรปฏิจจสมุปบาท และ "ตามดูวงจร" ในหน้าบันทึก';
+const VERSION='1.3.0';
+const NEWS='เพิ่มอานาปานสติ 16 ขั้น เลือกขั้นที่ฝึกได้ในหน้าวันนี้และหน้าศึกษา และแก้ปุ่ม "จบ" ที่ขึ้นก่อนเริ่มจับเวลา';
 const KEY='dtm-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -42,6 +42,14 @@ $('sila').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b
 
 // ---------- timer ----------
 const MINS=[5,10,15,20,30];
+let st=db.settings.anaStep||0;
+const grpOf=i=>Math.floor(i/4);
+function renderStep(){$('stTxt').innerHTML=`<b>ขั้นที่ ${st+1}/16</b> <span class="mute">หมวด${esc(ANA_G[grpOf(st)][0])}</span><div>${esc(ANA[st][0])}</div><div class="mute">${esc(ANA[st][1])}</div>`;$('stPrev').style.opacity=st?1:.3;$('stNext').style.opacity=st<15?1:.3;if($('anaList'))renderAna()}
+const setStep=i=>{st=Math.max(0,Math.min(15,i));db.settings.anaStep=st;save();renderStep()};
+$('stPrev').onclick=()=>setStep(st-1);$('stNext').onclick=()=>setStep(st+1);
+function renderAna(){const cnt={};db.med.forEach(m=>{if(m.step!=null)cnt[m.step]=(cnt[m.step]||0)+m.min});
+ $('anaList').innerHTML=ANA_G.map((g,gi)=>`<div class="ag">หมวด${esc(g[0])} <span>${esc(g[1])}</span></div>`+ANA.slice(gi*4,gi*4+4).map((a,k)=>{const i=gi*4+k;return `<button class="ast${i==st?' on':''}" data-i="${i}"><i>${i+1}</i><span>${esc(a[0])}<span class="mute">${esc(a[1])}</span>${cnt[i]?`<span class="cnt">ฝึกแล้ว ${cnt[i]} นาที</span>`:''}</span></button>`}).join('')).join('')}
+$('anaList').onclick=e=>{const b=e.target.closest('.ast');if(b){setStep(+b.dataset.i);toast('เลือกขั้นที่ '+(+b.dataset.i+1)+' แล้ว ไปเริ่มที่หน้าวันนี้ได้เลย')}};
 let mins=db.settings.mins||5,left=mins*60,run=null,started=0,elapsed=0,inh=false,lock=null,ac=null;
 const fmt=s=>Math.floor(s/60)+':'+pad(s%60);
 function renderMins(){$('mins').innerHTML=MINS.map(m=>`<button class="chip${m==mins?' on':''}" data-m="${m}">${m} นาที</button>`).join('');$('tm').textContent=fmt(left)}
@@ -57,8 +65,8 @@ $('go').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioCont
 $('stop').onclick=()=>finish(false);
 document.addEventListener('visibilitychange',()=>{if(run&&document.visibilityState=='visible')wake(true)});
 function finish(full){const s=elapsed+(run?Math.floor((Date.now()-started)/1000):0);clearInterval(run);run=null;wake(false);
- const m=Math.round(s/60);if(m>=1){db.med.push({id:uid(),date:today(),min:m,at:Date.now()});save()}
- if(full)bell();elapsed=0;left=mins*60;$('go').textContent='เริ่ม';$('stop').hidden=true;$('circ').classList.remove('in');$('circ').textContent='พร้อม';inh=false;renderMins();renderToday();
+ const m=Math.round(s/60);if(m>=1){db.med.push({id:uid(),date:today(),min:m,at:Date.now(),step:st});save()}
+ if(full)bell();elapsed=0;left=mins*60;$('go').textContent='เริ่ม';$('stop').hidden=true;$('circ').classList.remove('in');$('circ').textContent='พร้อม';inh=false;renderMins();renderToday();renderStep();
  toast(m>=1?`นั่งได้ ${m} นาที ลองจดผลหลังปฏิบัติ`:'ไม่ถึง 1 นาที ยังไม่นับ')}
 
 // ---------- journal ----------
@@ -115,7 +123,7 @@ function weekData(off){const m=monday(off);const days=[...Array(7)].map((_,i)=>{
  const pss=ent.filter(e=>e.ps).map(e=>e.ps),cutC={};pss.forEach(k=>{if(k.cut)cutC[k.cut]=(cutC[k.cut]||0)+1});
  const khs=ent.filter(e=>e.kh).map(e=>e.kh),vc={};khs.forEach(k=>{if(k.vedana)vc[k.vedana]=(vc[k.vedana]||0)+1});
  const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
- return{days,ent,psN:pss.length,cutC,khN:khs.length,khSeen:khs.filter(k=>k.seen).length,vc,medDays:medDays.size,mins:med.reduce((s,x)=>s+x.min,0),silaFull,calmBy,fc,
+ return{days,ent,steps:[...new Set(med.filter(x=>x.step!=null).map(x=>x.step+1))].sort((a,b)=>a-b),psN:pss.length,cutC,khN:khs.length,khSeen:khs.filter(k=>k.seen).length,vc,medDays:medDays.size,mins:med.reduce((s,x)=>s+x.min,0),silaFull,calmBy,fc,
   calmMed:avg(days.map((k,i)=>medDays.has(k)?calmBy[i]:null)),calmNo:avg(days.map((k,i)=>!medDays.has(k)?calmBy[i]:null)),calmAvg:avg(calmBy)}}
 const f1=x=>x==null?'-':x.toFixed(1);
 function changeText(w,p){
@@ -125,6 +133,7 @@ function changeText(w,p){
  if(w.calmAvg!=null)out.push(`ใจสงบเฉลี่ย <b>${f1(w.calmAvg)}</b>/5${p.calmAvg!=null?` สัปดาห์ก่อน ${f1(p.calmAvg)}`:''}`);
  if(w.calmMed!=null&&w.calmNo!=null)out.push(`วันที่นั่งสมาธิ ใจสงบเฉลี่ย ${f1(w.calmMed)} วันที่ไม่ได้นั่ง ${f1(w.calmNo)}`);
  if(w.khN)out.push(`แยกขันธ์ 5 ไป <b>${w.khN}</b> ครั้ง${p.khN?` (สัปดาห์ก่อน ${p.khN})`:''} · เวทนา ${VEDANA.map(v=>esc(v)+' '+(w.vc[v]||0)).join(', ')} · เห็นว่าเกิดแล้วดับ ${w.khSeen} ครั้ง`);
+ if(w.steps.length)out.push(`อานาปานสติที่ฝึก: ขั้นที่ ${w.steps.join(', ')}`);
  if(w.psN)out.push(`ตามดูวงจร <b>${w.psN}</b> ครั้ง${p.psN?` (สัปดาห์ก่อน ${p.psN})`:''} · ${CUT.filter(c=>w.cutC[c]).map(c=>esc(c)+' '+w.cutC[c]).join(', ')||'ยังไม่ได้เลือกว่ารู้ทันตรงไหน'}`);
  if(p.mins||p.medDays)out.push(`เวลานั่งรวม ${w.mins} นาที (สัปดาห์ก่อน ${p.mins} นาที)`);
  return out.map(s=>`<p style="margin:4px 0">${s}</p>`).join('')}
@@ -208,5 +217,5 @@ $('theme').onclick=e=>{const b=e.target.closest('button');if(b)applyTheme(b.data
 let th='auto';try{th=localStorage.getItem('dtm-theme')||'auto'}catch(e){}applyTheme(th);
 matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>applyTheme(document.documentElement.dataset.theme||'auto'));
 
-renderMins();renderToday();renderLog();
+renderStep();renderMins();renderToday();renderLog();
 }

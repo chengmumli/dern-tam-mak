@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>เดินตามมรรค</title>
+<meta name="theme-color" content="#c8742a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="เดินตามมรรค">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1.0.0">
+</head><body>
+<div id="banner" class="banner" hidden></div>
+<header class="top"><small id="today"></small><h1 id="ttl">วันนี้</h1></header>
+
+<main>
+<section class="scr on" id="s0">
+ <div class="card hero" id="teach"></div>
+ <div class="card">
+  <h2>อานาปานสติ</h2>
+  <div class="breath"><div class="circ" id="circ">พร้อม</div><div class="time" id="tm">5:00</div></div>
+  <div class="mins" id="mins"></div>
+  <div class="small">หายใจเข้ายาว รู้ว่าหายใจเข้ายาว หายใจออกยาว รู้ว่าหายใจออกยาว ใจหลุดไปคิดก็แค่กลับมาที่ลม</div>
+  <div class="src">ที่มา: อานาปานสติสูตร มัชฌิมนิกาย อุปริปัณณาสก์ เล่ม 14</div>
+  <div class="row"><button class="btn" id="go">เริ่ม</button><button class="btn alt" id="stop" hidden>จบ</button></div>
+  <div class="small mute" id="medToday"></div>
+ </div>
+ <div class="card">
+  <h2>ศีล 5 วันนี้</h2>
+  <div class="small mute">แตะข้อที่รักษาได้วันนี้</div>
+  <div class="sila" id="sila"></div>
+  <div class="src">ที่มา: เวรสูตร อังคุตตรนิกาย ปัญจกนิบาต เล่ม 22</div>
+ </div>
+ <button class="btn alt big" data-go="1">จดผลหลังปฏิบัติ</button>
+</section>
+
+<section class="scr" id="s1">
+ <div class="card">
+  <h2 id="formTitle">บันทึกใหม่</h2>
+  <label>ตอนนี้รู้สึกอย่างไร</label>
+  <div class="chips" id="feel"></div>
+  <label for="q1">ความคิดที่เกิดขึ้น</label>
+  <textarea id="q1" placeholder="เช่น หงุดหงิดตอนรถติด แล้วเห็นว่าความโกรธมาแล้วก็ไป"></textarea>
+  <label for="q2">ผลที่สังเกตเห็นหลังปฏิบัติ</label>
+  <textarea id="q2" placeholder="เช่น พูดช้าลง ไม่ตอบโต้ ใจกลับมาเร็วขึ้น"></textarea>
+  <label for="calm">ใจสงบแค่ไหน: <span id="cv">3</span> / 5</label>
+  <input type="range" id="calm" min="1" max="5" value="3">
+  <div class="row"><button class="btn" id="save">บันทึก</button><button class="btn alt" id="cancel" hidden>ยกเลิก</button></div>
+ </div>
+ <h2 class="sub">บันทึกก่อนหน้า</h2>
+ <div id="log"></div>
+</section>
+
+<section class="scr" id="s2">
+ <div class="weeknav"><button class="nav" id="prevW" aria-label="สัปดาห์ก่อน">‹</button><b id="wkLabel"></b><button class="nav" id="nextW" aria-label="สัปดาห์ถัดไป">›</button></div>
+ <div class="card"><div class="stats" id="stats"></div></div>
+ <div class="card"><h2>ใจสงบรายวัน</h2><div class="bars" id="bars"></div></div>
+ <div class="card"><h2>ความเปลี่ยนแปลงที่เห็น</h2><div id="change" class="small"></div></div>
+ <div class="card">
+  <h2>คำถามทบทวน</h2>
+  <div class="small" id="rq"></div>
+  <div class="src" id="rqs"></div>
+  <textarea id="reflect" placeholder="เขียนสิ่งที่เห็นด้วยตัวเองสัปดาห์นี้"></textarea>
+  <button class="btn alt" id="copySum">คัดลอกสรุปสัปดาห์</button>
+ </div>
+ <div class="card">
+  <h2>สำรองข้อมูล</h2>
+  <div class="small mute">ข้อมูลเก็บอยู่ในเครื่องนี้เท่านั้น ถ้าลบไอคอนแอป ข้อมูลจะหาย ควรสำรองเป็นประจำ</div>
+  <div class="row"><button class="btn" id="expZip">สำรอง .zip</button><button class="btn alt" id="expJson">สำรอง .json</button></div>
+  <button class="btn alt" id="imp">กู้คืนจากไฟล์</button>
+  <input type="file" id="file" accept=".json,.zip,application/json,application/zip" hidden>
+  <div class="small mute" id="ver"></div>
+ </div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+ <button class="on" data-go="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>วันนี้</button>
+ <button data-go="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>บันทึก</button>
+ <button data-go="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>สรุป</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script src="teachings.js?v=1.0.0"></script>
+<script src="app.js?v=1.0.0"></script>
+</body></html>

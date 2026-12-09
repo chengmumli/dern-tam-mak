@@ -1,6 +1,6 @@
 {
-const VERSION='1.3.0';
-const NEWS='เพิ่มอานาปานสติ 16 ขั้น เลือกขั้นที่ฝึกได้ในหน้าวันนี้และหน้าศึกษา และแก้ปุ่ม "จบ" ที่ขึ้นก่อนเริ่มจับเวลา';
+const VERSION='1.3.1';
+const NEWS='อานาปานสติ 16 ขั้น · แยกเมนูย่อยในหน้าศึกษา · เพิ่มวงจรฝ่ายดับ และเส้นทางสู่ความดับทุกข์';
 const KEY='dtm-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -200,13 +200,19 @@ checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visi
 if(db.entries.length>=5&&(!db.settings.lastBackup||Date.now()-db.settings.lastBackup>14*864e5))setTimeout(()=>toast('ไม่ได้สำรองข้อมูลมา 2 สัปดาห์แล้ว ไปที่หน้าสรุปเพื่อสำรองได้'),1500);
 
 // ---------- study ----------
-let psSel=6;
-function renderWheel(){const n=PS.length,r=40;
- $('wheel').innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="1.2"/>${PS.map((_,i)=>{const a=(i+0.5)/n*2*Math.PI-Math.PI/2;return `<path d="M${50+r*Math.cos(a)} ${50+r*Math.sin(a)} l${-2*Math.cos(a+0.6)} ${-2*Math.sin(a+0.6)}" stroke="var(--robe)" stroke-width="1" fill="none"/>`}).join('')}</svg><div class="mid">เกิด<br>เพราะอาศัยกัน</div>`+
+let psSel=6,psDir='rise';
+const showSub=k=>{$('study').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s==k));document.querySelectorAll('[data-sub]').forEach(d=>d.hidden=d.dataset.sub!=k);$('s3').scrollTo({top:0})};
+$('study').onclick=e=>{const b=e.target.closest('button');if(b)showSub(b.dataset.s)};
+const setDir=d=>{psDir=d;$('psDir').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d==d));if(d=='cease')psSel=0;renderWheel()};
+$('psDir').onclick=e=>{const b=e.target.closest('button');if(b)setDir(b.dataset.d)};
+$('goDab').onclick=()=>{showSub('ps');setDir('cease')};
+$('goKh').onclick=()=>{show(1);setMode('k');$('s1').scrollTo({top:0})};
+$('anaFlow').innerHTML=FLOW.map(f=>`<div><b>${esc(f[0])}</b>${esc(f[1])}</div>`).join('<i>↓</i>');
+function renderWheel(){const n=PS.length,r=40;$('wheel').classList.toggle('cease',psDir=='cease');$('psIntro').textContent=psDir=='rise'?'ทุกข์ไม่ได้เกิดลอยๆ แต่อาศัยกันเกิดขึ้นเป็นลูกโซ่ 12 ข้อ แตะแต่ละข้อเพื่ออ่าน':'เมื่อเหตุดับ ผลก็ดับตามกันเป็นลูกโซ่ เริ่มจากอวิชชาดับ จนกองทุกข์ทั้งหมดดับ แตะแต่ละข้อเพื่ออ่าน';$('psSrc2').textContent='ที่มา: '+(psDir=='rise'?PS_SRC:'เทสนาสูตร สังยุตตนิกาย นิทานวรรค เล่ม 16');
+ $('wheel').innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="1.2"/>${PS.map((_,i)=>{const a=(i+0.5)/n*2*Math.PI-Math.PI/2;return `<path d="M${50+r*Math.cos(a)} ${50+r*Math.sin(a)} l${-2*Math.cos(a+0.6)} ${-2*Math.sin(a+0.6)}" stroke="var(--robe)" stroke-width="1" fill="none"/>`}).join('')}</svg><div class="mid">${psDir=="rise"?"เกิด<br>เพราะอาศัยกัน":"ดับ<br>เพราะเหตุดับ"}</div>`+
  PS.map((x,i)=>{const a=i/n*2*Math.PI-Math.PI/2;return `<button data-i="${i}" class="${[5,6,7].includes(i)?'key ':''}${i==psSel?'on':''}" style="left:${50+r*Math.cos(a)}%;top:${50+r*Math.sin(a)}%">${esc(x[0])}</button>`}).join('');
- const x=PS[psSel];$('psd').innerHTML=`<b>${psSel+1}. ${esc(x[0])}</b> <span class="mute">${esc(x[1])}</span><div style="margin-top:4px">${esc(x[2])}</div><div class="mute" style="margin-top:6px">ในชีวิตประจำวัน: ${esc(x[3])}</div><div class="mute" style="margin-top:6px;font-size:14px">${psSel?`เพราะ${esc(PS[psSel-1][0])}เป็นปัจจัย ${esc(x[0])}จึงมี`:'ต้นทางของวงจร'}</div>`}
+ const x=PS[psSel];$('psd').innerHTML=`<b>${psSel+1}. ${esc(x[0])}</b> <span class="mute">${esc(x[1])}</span><div style="margin-top:4px">${esc(x[2])}</div><div class="mute" style="margin-top:6px">ในชีวิตประจำวัน: ${esc(x[3])}</div><div class="mute" style="margin-top:6px;font-size:14px">${psDir=='rise'?(psSel?`เพราะ${esc(PS[psSel-1][0])}เป็นปัจจัย ${esc(x[0])}จึงมี`:'ต้นทางของวงจร'):(psSel?`เพราะ${esc(PS[psSel-1][0])}ดับ ${esc(x[0])}จึงดับ`:'เมื่อวิชชาเกิด อวิชชาดับไม่เหลือ ด้วยการคลายกำหนัดโดยสิ้นเชิง')}</div>`}
 $('wheel').onclick=e=>{const b=e.target.closest('button');if(b){psSel=+b.dataset.i;renderWheel()}};
-$('psSrc2').textContent='ที่มา: '+PS_SRC;
 $('goPs').onclick=()=>{show(1);setMode('p');$('s1').scrollTo({top:0})};
 renderWheel();
 // ---------- theme ----------

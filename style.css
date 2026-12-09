@@ -99,3 +99,11 @@ textarea.short{min-height:56px}
 .ast .mute{font-size:14px;display:block}
 .ast .cnt{font-size:13px;color:var(--mute)}
 [hidden]{display:none!important}
+.sticky{position:sticky;top:0;z-index:2;margin-top:0;box-shadow:0 -10px 0 6px var(--bg)}
+.flow{display:grid;gap:0;margin-top:10px}
+.flow div{background:var(--robe2);border-radius:14px;padding:10px 12px;font-size:15px}
+.flow div b{display:block;font-family:"Noto Serif Thai",serif;color:var(--robe);font-size:17px}
+.flow i{display:block;text-align:center;color:var(--robe);font-style:normal;font-size:18px;line-height:1.6}
+.flow div:last-child{background:var(--robe);color:#fff8ef}.flow div:last-child b{color:#fff}
+.wheel.cease button{border-style:dashed}
+.wheel.cease button.on{border-style:solid}

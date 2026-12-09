@@ -67,3 +67,13 @@ input[type=range]{width:100%;accent-color:var(--robe);height:32px}
 .banner button.x{background:transparent;color:var(--bg)}
 @media(prefers-reduced-motion:reduce){.circ{transition:none}}
 .banner[hidden]{display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--robe2);border-radius:14px;padding:4px;margin:8px 0 6px}
+.seg button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--ink);font:600 15px Sarabun,sans-serif;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002}
+.kh{margin:14px 0 6px}.kh b{font-family:"Noto Serif Thai",serif;font-size:17px;color:var(--robe)}.kh span{font-size:14px}
+textarea.short{min-height:56px}
+.seen{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:14px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:15px Sarabun,sans-serif;text-align:start;cursor:pointer}
+.seen .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--robe);flex:none;display:grid;place-items:center;color:transparent;font-size:14px}
+.seen.ok .dot{background:var(--robe);color:#fff}
+.khv{margin:6px 0;padding:8px 10px;border-radius:12px;background:var(--robe2);font-size:15px}
+.khv div{margin:2px 0}.khv b{color:var(--robe)}

@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.0.0">
+<link rel="stylesheet" href="style.css?v=1.1.0">
 </head><body>
 <div id="banner" class="banner" hidden></div>
 <header class="top"><small id="today"></small><h1 id="ttl">วันนี้</h1></header>
@@ -40,6 +40,24 @@
 <section class="scr" id="s1">
  <div class="card">
   <h2 id="formTitle">บันทึกใหม่</h2>
+  <div class="seg" id="mode"><button class="on" data-m="n">บันทึกทั่วไป</button><button data-m="k">แยกขันธ์ 5</button></div>
+  <div id="khBox" hidden>
+   <div class="small mute">เลือกเหตุการณ์ 1 อย่าง แล้วแยกดูทีละส่วน ไม่ต้องครบทุกช่อง</div>
+   <label for="kEv">เหตุการณ์</label>
+   <textarea id="kEv" class="short" placeholder="เช่น หัวหน้าทักเรื่องงานในที่ประชุม"></textarea>
+   <div class="kh"><b>วิญญาณ</b> <span class="mute">รู้ทางไหน</span></div>
+   <div class="chips" id="kDoor"></div>
+   <div class="kh"><b>รูป</b> <span class="mute">สิ่งที่มากระทบ และกายเป็นอย่างไร</span></div>
+   <textarea id="kRupa" class="short" placeholder="เช่น ได้ยินเสียงดัง ใจเต้นแรง หน้าร้อน"></textarea>
+   <div class="kh"><b>เวทนา</b> <span class="mute">รู้สึกสุข ทุกข์ หรือเฉยๆ</span></div>
+   <div class="chips" id="kVed"></div>
+   <div class="kh"><b>สัญญา</b> <span class="mute">จำได้ หมายรู้ว่าเป็นอะไร</span></div>
+   <textarea id="kSan" class="short" placeholder="เช่น จำได้ว่าเป็นเสียงหัวหน้า นึกถึงครั้งก่อนที่โดนว่า"></textarea>
+   <div class="kh"><b>สังขาร</b> <span class="mute">ความคิดปรุงแต่ง อยากทำอะไรต่อ</span></div>
+   <textarea id="kSak" class="short" placeholder="เช่น คิดว่าเขาไม่ชอบเรา อยากเถียงกลับ"></textarea>
+   <button class="seen" id="kSeen"><span class="dot">✓</span>เห็นว่าทั้ง 5 อย่างนี้เกิดขึ้นแล้วดับไป ไม่ใช่ตัวเรา</button>
+   <div class="src" id="khSrc"></div>
+  </div>
   <label>ตอนนี้รู้สึกอย่างไร</label>
   <div class="chips" id="feel"></div>
   <label for="q1">ความคิดที่เกิดขึ้น</label>
@@ -83,6 +101,6 @@
  <button data-go="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>สรุป</button>
 </nav>
 <div class="toast" id="toast"></div>
-<script src="teachings.js?v=1.0.0"></script>
-<script src="app.js?v=1.0.0"></script>
+<script src="teachings.js?v=1.1.0"></script>
+<script src="app.js?v=1.1.0"></script>
 </body></html>

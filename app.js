@@ -1,6 +1,6 @@
 {
-const VERSION='1.1.0';
-const NEWS='เพิ่ม "แยกขันธ์ 5" ในหน้าบันทึก และสรุปเวทนารายสัปดาห์';
+const VERSION='1.2.0';
+const NEWS='เพิ่มโหมดมืด/สว่าง (หน้าสรุป) หน้าศึกษาวงจรปฏิจจสมุปบาท และ "ตามดูวงจร" ในหน้าบันทึก';
 const KEY='dtm-data-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -22,7 +22,7 @@ const toast=t=>{$('toast').textContent=t;$('toast').classList.add('show');clearT
 const today=()=>dkey(new Date());
 
 // ---------- tabs ----------
-const titles=['วันนี้','จดบันทึก','สรุปสัปดาห์'];
+const titles=['วันนี้','จดบันทึก','สรุปสัปดาห์','ศึกษา'];
 const show=i=>{document.querySelectorAll('.scr').forEach((s,k)=>s.classList.toggle('on',k==i));document.querySelectorAll('.tabs button').forEach((b,k)=>b.classList.toggle('on',k==i));$('ttl').textContent=titles[i];if(i==2)renderWeek();if(i==0)renderToday()};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(+b.dataset.go));
 
@@ -67,7 +67,7 @@ $('feel').innerHTML=FEELS.map(f=>`<button class="chip" data-f="${esc(f)}">${esc(
 $('feel').onclick=e=>{const c=e.target.closest('.chip');if(c)c.classList.toggle('on')};
 $('calm').oninput=e=>$('cv').textContent=e.target.value;
 let mode='n';
-const setMode=m=>{mode=m;$('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m==m));$('khBox').hidden=m!='k'};
+const setMode=m=>{mode=m;$('mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m==m));$('khBox').hidden=m!='k';$('psBox').hidden=m!='p'};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
 $('kDoor').innerHTML=DOORS.map(d=>`<button class="chip" data-v="${esc(d)}">${esc(d)}</button>`).join('');
 $('kVed').innerHTML=VEDANA.map(d=>`<button class="chip" data-v="${esc(d)}">${esc(d)}</button>`).join('');
@@ -75,24 +75,32 @@ $('kDoor').onclick=e=>{const c=e.target.closest('.chip');if(c)c.classList.toggle
 $('kVed').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const on=!c.classList.contains('on');$('kVed').querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.toggle('on',on)};
 $('kSeen').onclick=()=>$('kSeen').classList.toggle('ok');
 $('khSrc').textContent='ที่มา: '+KH.src;
-const KF=['kEv','kRupa','kSan','kSak'];
+const chipsOne=(id,arr)=>{$(id).innerHTML=arr.map(d=>`<button class="chip" data-v="${esc(d)}">${esc(d)}</button>`).join('');$(id).onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const on=!c.classList.contains('on');$(id).querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.toggle('on',on)}};
+chipsOne('pVed',VEDANA);chipsOne('pTan',TANHA);chipsOne('pCut',CUT);
+$('psSrc').textContent='ที่มา: '+PS_SRC;
+const one=id=>$(id).querySelector('.on')?.dataset.v||'';
+const setOne=(id,v)=>$(id).querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v==v));
+const getPs=()=>{const k={phassa:$('pPh').value.trim(),vedana:one('pVed'),tanha:one('pTan'),tanhaT:$('pTanT').value.trim(),upadana:$('pUpa').value.trim(),bhava:$('pBh').value.trim(),cut:one('pCut')};return Object.values(k).some(Boolean)?k:null};
+const setPs=k=>{k=k||{};$('pPh').value=k.phassa||'';$('pTanT').value=k.tanhaT||'';$('pUpa').value=k.upadana||'';$('pBh').value=k.bhava||'';setOne('pVed',k.vedana);setOne('pTan',k.tanha);setOne('pCut',k.cut)};
+const psHtml=k=>!k?'':`<div class="khv"><div><b>ตามดูวงจร</b></div>${k.phassa?`<div><b>ผัสสะ</b> ${esc(k.phassa)}</div>`:''}${k.vedana?`<div><b>เวทนา</b> ${esc(k.vedana)}</div>`:''}${k.tanha||k.tanhaT?`<div><b>ตัณหา</b> ${esc([k.tanha,k.tanhaT].filter(Boolean).join(': '))}</div>`:''}${k.upadana?`<div><b>อุปาทาน</b> ${esc(k.upadana)}</div>`:''}${k.bhava?`<div><b>ภพ ชาติ ทุกข์</b> ${esc(k.bhava)}</div>`:''}${k.cut?`<div>✓ ${esc(k.cut)}</div>`:''}</div>`;
+const psTxt=k=>' | วงจร: '+[k.phassa&&'ผัสสะ '+k.phassa,k.vedana&&'เวทนา '+k.vedana,(k.tanha||k.tanhaT)&&'ตัณหา '+[k.tanha,k.tanhaT].filter(Boolean).join(': '),k.upadana&&'อุปาทาน '+k.upadana,k.bhava&&'ภพ/ทุกข์ '+k.bhava,k.cut&&'รู้ทัน: '+k.cut].filter(Boolean).join(' / ');
 const getKh=()=>{const k={event:$('kEv').value.trim(),door:[...$('kDoor').querySelectorAll('.on')].map(c=>c.dataset.v),rupa:$('kRupa').value.trim(),vedana:$('kVed').querySelector('.on')?.dataset.v||'',sanna:$('kSan').value.trim(),sankhara:$('kSak').value.trim(),seen:$('kSeen').classList.contains('ok')};return(k.event||k.door.length||k.rupa||k.vedana||k.sanna||k.sankhara)?k:null};
 const setKh=k=>{k=k||{};$('kEv').value=k.event||'';$('kRupa').value=k.rupa||'';$('kSan').value=k.sanna||'';$('kSak').value=k.sankhara||'';$('kDoor').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',(k.door||[]).includes(c.dataset.v)));$('kVed').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',k.vedana==c.dataset.v));$('kSeen').classList.toggle('ok',!!k.seen)};
 const khHtml=k=>!k?'':`<div class="khv">${k.event?`<div><b>เหตุการณ์</b> ${esc(k.event)}</div>`:''}${k.door?.length?`<div><b>วิญญาณ</b> รู้ทาง${esc(k.door.join(' '))}</div>`:''}${k.rupa?`<div><b>รูป</b> ${esc(k.rupa)}</div>`:''}${k.vedana?`<div><b>เวทนา</b> ${esc(k.vedana)}</div>`:''}${k.sanna?`<div><b>สัญญา</b> ${esc(k.sanna)}</div>`:''}${k.sankhara?`<div><b>สังขาร</b> ${esc(k.sankhara)}</div>`:''}${k.seen?'<div>✓ เห็นว่าเกิดแล้วดับ ไม่ใช่ตัวเรา</div>':''}</div>`;
-function resetForm(){editId=null;$('q1').value=$('q2').value='';$('calm').value=3;$('cv').textContent=3;$('feel').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));$('formTitle').textContent='บันทึกใหม่';$('cancel').hidden=true;$('save').textContent='บันทึก';setKh(null);setMode('n')}
+function resetForm(){editId=null;$('q1').value=$('q2').value='';$('calm').value=3;$('cv').textContent=3;$('feel').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));$('formTitle').textContent='บันทึกใหม่';$('cancel').hidden=true;$('save').textContent='บันทึก';setKh(null);setPs(null);setMode('n')}
 $('cancel').onclick=resetForm;
 $('save').onclick=()=>{
- const feels=[...$('feel').querySelectorAll('.on')].map(c=>c.dataset.f),q1=$('q1').value.trim(),q2=$('q2').value.trim(),kh=mode=='k'?getKh():null;
- if(!feels.length&&!q1&&!q2&&!kh){toast('ลองเลือกความรู้สึก หรือเขียนสักนิดก่อนนะ');return}
- if(editId){const e=db.entries.find(x=>x.id==editId);Object.assign(e,{feels,thought:q1,result:q2,calm:+$('calm').value,upd:Date.now()});if(mode=='k')e.kh=kh;else delete e.kh}
- else db.entries.unshift(Object.assign({id:uid(),date:today(),at:Date.now(),feels,thought:q1,result:q2,calm:+$('calm').value},kh?{kh}:{}));
+ const feels=[...$('feel').querySelectorAll('.on')].map(c=>c.dataset.f),q1=$('q1').value.trim(),q2=$('q2').value.trim(),kh=mode=='k'?getKh():null,ps=mode=='p'?getPs():null;
+ if(!feels.length&&!q1&&!q2&&!kh&&!ps){toast('ลองเลือกความรู้สึก หรือเขียนสักนิดก่อนนะ');return}
+ if(editId){const e=db.entries.find(x=>x.id==editId);Object.assign(e,{feels,thought:q1,result:q2,calm:+$('calm').value,upd:Date.now()});if(mode=='k')e.kh=kh;else delete e.kh;if(mode=='p')e.ps=ps;else delete e.ps}
+ else db.entries.unshift(Object.assign({id:uid(),date:today(),at:Date.now(),feels,thought:q1,result:q2,calm:+$('calm').value},kh?{kh}:{},ps?{ps}:{}));
  save();resetForm();renderLog();toast('บันทึกแล้ว อนุโมทนา')};
 function renderLog(){
  const es=[...db.entries].sort((a,b)=>b.at-a.at);
- $('log').innerHTML=es.length?es.map(e=>{const t=new Date(e.at);return `<div class="ent"><b>${short(e.date)} ${pad(t.getHours())}:${pad(t.getMinutes())} · ใจสงบ ${e.calm}/5</b>${e.feels.length?`<p>${esc(e.feels.join(', '))}</p>`:''}${khHtml(e.kh)}${e.thought?`<p><span class="mute">คิด:</span> ${esc(e.thought)}</p>`:''}${e.result?`<p><span class="mute">ผล:</span> ${esc(e.result)}</p>`:''}<div class="acts"><button data-e="${e.id}">แก้</button><button data-d="${e.id}">ลบ</button></div></div>`}).join(''):'<div class="empty">ยังไม่มีบันทึก เริ่มจดวันนี้ได้เลย</div>'}
+ $('log').innerHTML=es.length?es.map(e=>{const t=new Date(e.at);return `<div class="ent"><b>${short(e.date)} ${pad(t.getHours())}:${pad(t.getMinutes())} · ใจสงบ ${e.calm}/5</b>${e.feels.length?`<p>${esc(e.feels.join(', '))}</p>`:''}${khHtml(e.kh)}${psHtml(e.ps)}${e.thought?`<p><span class="mute">คิด:</span> ${esc(e.thought)}</p>`:''}${e.result?`<p><span class="mute">ผล:</span> ${esc(e.result)}</p>`:''}<div class="acts"><button data-e="${e.id}">แก้</button><button data-d="${e.id}">ลบ</button></div></div>`}).join(''):'<div class="empty">ยังไม่มีบันทึก เริ่มจดวันนี้ได้เลย</div>'}
 let delAsk=null;
 $('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.e){const x=db.entries.find(y=>y.id==b.dataset.e);editId=x.id;$('q1').value=x.thought;$('q2').value=x.result;$('calm').value=x.calm;$('cv').textContent=x.calm;$('feel').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',x.feels.includes(c.dataset.f)));$('formTitle').textContent='แก้บันทึก';setKh(x.kh);setMode(x.kh?'k':'n');$('cancel').hidden=false;$('save').textContent='บันทึกการแก้ไข';$('s1').scrollTo({top:0,behavior:'smooth'})}
+ if(b.dataset.e){const x=db.entries.find(y=>y.id==b.dataset.e);editId=x.id;$('q1').value=x.thought;$('q2').value=x.result;$('calm').value=x.calm;$('cv').textContent=x.calm;$('feel').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',x.feels.includes(c.dataset.f)));$('formTitle').textContent='แก้บันทึก';setKh(x.kh);setPs(x.ps);setMode(x.kh?'k':x.ps?'p':'n');$('cancel').hidden=false;$('save').textContent='บันทึกการแก้ไข';$('s1').scrollTo({top:0,behavior:'smooth'})}
  if(b.dataset.d){if(delAsk!==b.dataset.d){delAsk=b.dataset.d;b.textContent='แตะอีกครั้งเพื่อลบ';setTimeout(()=>{if(delAsk==b.dataset.d){delAsk=null;b.textContent='ลบ'}},3000);return}
   db.entries=db.entries.filter(y=>y.id!=b.dataset.d);delAsk=null;save();renderLog();toast('ลบแล้ว')}};
 
@@ -104,9 +112,10 @@ function weekData(off){const m=monday(off);const days=[...Array(7)].map((_,i)=>{
  const medDays=new Set(med.map(x=>x.date)),silaFull=days.filter(k=>(db.sila[k]||[]).length==5).length;
  const calmBy=days.map(k=>{const a=ent.filter(e=>e.date==k);return a.length?a.reduce((s,e)=>s+e.calm,0)/a.length:null});
  const fc={};ent.forEach(e=>e.feels.forEach(f=>fc[f]=(fc[f]||0)+1));
+ const pss=ent.filter(e=>e.ps).map(e=>e.ps),cutC={};pss.forEach(k=>{if(k.cut)cutC[k.cut]=(cutC[k.cut]||0)+1});
  const khs=ent.filter(e=>e.kh).map(e=>e.kh),vc={};khs.forEach(k=>{if(k.vedana)vc[k.vedana]=(vc[k.vedana]||0)+1});
  const avg=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
- return{days,ent,khN:khs.length,khSeen:khs.filter(k=>k.seen).length,vc,medDays:medDays.size,mins:med.reduce((s,x)=>s+x.min,0),silaFull,calmBy,fc,
+ return{days,ent,psN:pss.length,cutC,khN:khs.length,khSeen:khs.filter(k=>k.seen).length,vc,medDays:medDays.size,mins:med.reduce((s,x)=>s+x.min,0),silaFull,calmBy,fc,
   calmMed:avg(days.map((k,i)=>medDays.has(k)?calmBy[i]:null)),calmNo:avg(days.map((k,i)=>!medDays.has(k)?calmBy[i]:null)),calmAvg:avg(calmBy)}}
 const f1=x=>x==null?'-':x.toFixed(1);
 function changeText(w,p){
@@ -116,6 +125,7 @@ function changeText(w,p){
  if(w.calmAvg!=null)out.push(`ใจสงบเฉลี่ย <b>${f1(w.calmAvg)}</b>/5${p.calmAvg!=null?` สัปดาห์ก่อน ${f1(p.calmAvg)}`:''}`);
  if(w.calmMed!=null&&w.calmNo!=null)out.push(`วันที่นั่งสมาธิ ใจสงบเฉลี่ย ${f1(w.calmMed)} วันที่ไม่ได้นั่ง ${f1(w.calmNo)}`);
  if(w.khN)out.push(`แยกขันธ์ 5 ไป <b>${w.khN}</b> ครั้ง${p.khN?` (สัปดาห์ก่อน ${p.khN})`:''} · เวทนา ${VEDANA.map(v=>esc(v)+' '+(w.vc[v]||0)).join(', ')} · เห็นว่าเกิดแล้วดับ ${w.khSeen} ครั้ง`);
+ if(w.psN)out.push(`ตามดูวงจร <b>${w.psN}</b> ครั้ง${p.psN?` (สัปดาห์ก่อน ${p.psN})`:''} · ${CUT.filter(c=>w.cutC[c]).map(c=>esc(c)+' '+w.cutC[c]).join(', ')||'ยังไม่ได้เลือกว่ารู้ทันตรงไหน'}`);
  if(p.mins||p.medDays)out.push(`เวลานั่งรวม ${w.mins} นาที (สัปดาห์ก่อน ${p.mins} นาที)`);
  return out.map(s=>`<p style="margin:4px 0">${s}</p>`).join('')}
 function renderWeek(){
@@ -131,7 +141,7 @@ $('reflect').oninput=()=>{db.reflect[weekData(wOff).days[0]]=$('reflect').value;
 $('prevW').onclick=()=>{wOff--;renderWeek()};$('nextW').onclick=()=>{if(wOff<0){wOff++;renderWeek()}};
 $('copySum').onclick=async()=>{const w=weekData(wOff),p=weekData(wOff-1);
  const tmp=document.createElement('div');tmp.innerHTML=changeText(w,p);
- const txt=`สรุปการปฏิบัติ ${$('wkLabel').textContent} (${w.days[0]} ถึง ${w.days[6]})\n- นั่งสมาธิ ${w.medDays}/7 วัน รวม ${w.mins} นาที\n- ศีลครบ 5 ข้อ ${w.silaFull}/7 วัน\n- ใจสงบรายวัน: ${w.days.map((k,i)=>TH_D[parseD(k).getDay()]+' '+(w.calmBy[i]?f1(w.calmBy[i]):'-')).join(', ')}\n${[...tmp.querySelectorAll('p')].map(x=>'- '+x.textContent).join('\n')}\n\nสิ่งที่เห็นด้วยตัวเอง:\n${$('reflect').value||'-'}\n\nบันทึก:\n${w.ent.slice().sort((a,b)=>a.at-b.at).map(e=>`• ${short(e.date)} สงบ ${e.calm}/5 ${e.feels.join(', ')}${e.thought?' | คิด: '+e.thought:''}${e.kh?' | ขันธ์ 5: '+[e.kh.event&&'เหตุการณ์ '+e.kh.event,e.kh.door?.length&&'วิญญาณ '+e.kh.door.join(' '),e.kh.rupa&&'รูป '+e.kh.rupa,e.kh.vedana&&'เวทนา '+e.kh.vedana,e.kh.sanna&&'สัญญา '+e.kh.sanna,e.kh.sankhara&&'สังขาร '+e.kh.sankhara].filter(Boolean).join(' / ')+(e.kh.seen?' (เห็นเกิดดับ)':''):''}${e.result?' | ผล: '+e.result:''}`).join('\n')||'-'}`;
+ const txt=`สรุปการปฏิบัติ ${$('wkLabel').textContent} (${w.days[0]} ถึง ${w.days[6]})\n- นั่งสมาธิ ${w.medDays}/7 วัน รวม ${w.mins} นาที\n- ศีลครบ 5 ข้อ ${w.silaFull}/7 วัน\n- ใจสงบรายวัน: ${w.days.map((k,i)=>TH_D[parseD(k).getDay()]+' '+(w.calmBy[i]?f1(w.calmBy[i]):'-')).join(', ')}\n${[...tmp.querySelectorAll('p')].map(x=>'- '+x.textContent).join('\n')}\n\nสิ่งที่เห็นด้วยตัวเอง:\n${$('reflect').value||'-'}\n\nบันทึก:\n${w.ent.slice().sort((a,b)=>a.at-b.at).map(e=>`• ${short(e.date)} สงบ ${e.calm}/5 ${e.feels.join(', ')}${e.thought?' | คิด: '+e.thought:''}${e.kh?' | ขันธ์ 5: '+[e.kh.event&&'เหตุการณ์ '+e.kh.event,e.kh.door?.length&&'วิญญาณ '+e.kh.door.join(' '),e.kh.rupa&&'รูป '+e.kh.rupa,e.kh.vedana&&'เวทนา '+e.kh.vedana,e.kh.sanna&&'สัญญา '+e.kh.sanna,e.kh.sankhara&&'สังขาร '+e.kh.sankhara].filter(Boolean).join(' / ')+(e.kh.seen?' (เห็นเกิดดับ)':''):''}${e.ps?psTxt(e.ps):''}${e.result?' | ผล: '+e.result:''}`).join('\n')||'-'}`;
  try{await navigator.clipboard.writeText(txt);toast('คัดลอกแล้ว วางใน LINE หรือแชทได้เลย')}catch(e){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้')}};
 
 // ---------- backup (zip แบบไม่บีบอัด) ----------
@@ -151,7 +161,7 @@ function readZip(buf){const v=new DataView(buf),out={};let p=0;const dec=new Tex
   const name=dec.decode(new Uint8Array(buf,p+30,nl));if(m!=0)throw new Error('zip');out[name]=dec.decode(new Uint8Array(buf,p+30+nl+xl,sz));p+=30+nl+xl+sz}
  return out}
 const stamp=()=>{const d=new Date();return dkey(d)+'_'+pad(d.getHours())+pad(d.getMinutes())};
-function toMd(){return '# บันทึกเดินตามมรรค\n\n'+[...db.entries].sort((a,b)=>a.at-b.at).map(e=>`## ${e.date} · ใจสงบ ${e.calm}/5\n- ความรู้สึก: ${e.feels.join(', ')||'-'}\n- ความคิด: ${e.thought||'-'}\n- ผล: ${e.result||'-'}\n${e.kh?`- ขันธ์ 5: เหตุการณ์ ${e.kh.event||'-'} / วิญญาณ ${(e.kh.door||[]).join(' ')||'-'} / รูป ${e.kh.rupa||'-'} / เวทนา ${e.kh.vedana||'-'} / สัญญา ${e.kh.sanna||'-'} / สังขาร ${e.kh.sankhara||'-'}${e.kh.seen?' / เห็นเกิดดับ':''}\n`:''}`).join('\n')}
+function toMd(){return '# บันทึกเดินตามมรรค\n\n'+[...db.entries].sort((a,b)=>a.at-b.at).map(e=>`## ${e.date} · ใจสงบ ${e.calm}/5\n- ความรู้สึก: ${e.feels.join(', ')||'-'}\n- ความคิด: ${e.thought||'-'}\n- ผล: ${e.result||'-'}\n${e.ps?'-'+psTxt(e.ps).slice(2)+'\n':''}${e.kh?`- ขันธ์ 5: เหตุการณ์ ${e.kh.event||'-'} / วิญญาณ ${(e.kh.door||[]).join(' ')||'-'} / รูป ${e.kh.rupa||'-'} / เวทนา ${e.kh.vedana||'-'} / สัญญา ${e.kh.sanna||'-'} / สังขาร ${e.kh.sankhara||'-'}${e.kh.seen?' / เห็นเกิดดับ':''}\n`:''}`).join('\n')}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 const payload=()=>JSON.stringify({app:'dern-tam-mak',version:VERSION,exported:new Date().toISOString(),data:db},null,1);
 async function share(blob,name){const f=new File([blob],name,{type:blob.type});
@@ -179,6 +189,24 @@ async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{})}
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){checkUpdate();renderToday()}});
 if(db.entries.length>=5&&(!db.settings.lastBackup||Date.now()-db.settings.lastBackup>14*864e5))setTimeout(()=>toast('ไม่ได้สำรองข้อมูลมา 2 สัปดาห์แล้ว ไปที่หน้าสรุปเพื่อสำรองได้'),1500);
+
+// ---------- study ----------
+let psSel=6;
+function renderWheel(){const n=PS.length,r=40;
+ $('wheel').innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="1.2"/>${PS.map((_,i)=>{const a=(i+0.5)/n*2*Math.PI-Math.PI/2;return `<path d="M${50+r*Math.cos(a)} ${50+r*Math.sin(a)} l${-2*Math.cos(a+0.6)} ${-2*Math.sin(a+0.6)}" stroke="var(--robe)" stroke-width="1" fill="none"/>`}).join('')}</svg><div class="mid">เกิด<br>เพราะอาศัยกัน</div>`+
+ PS.map((x,i)=>{const a=i/n*2*Math.PI-Math.PI/2;return `<button data-i="${i}" class="${[5,6,7].includes(i)?'key ':''}${i==psSel?'on':''}" style="left:${50+r*Math.cos(a)}%;top:${50+r*Math.sin(a)}%">${esc(x[0])}</button>`}).join('');
+ const x=PS[psSel];$('psd').innerHTML=`<b>${psSel+1}. ${esc(x[0])}</b> <span class="mute">${esc(x[1])}</span><div style="margin-top:4px">${esc(x[2])}</div><div class="mute" style="margin-top:6px">ในชีวิตประจำวัน: ${esc(x[3])}</div><div class="mute" style="margin-top:6px;font-size:14px">${psSel?`เพราะ${esc(PS[psSel-1][0])}เป็นปัจจัย ${esc(x[0])}จึงมี`:'ต้นทางของวงจร'}</div>`}
+$('wheel').onclick=e=>{const b=e.target.closest('button');if(b){psSel=+b.dataset.i;renderWheel()}};
+$('psSrc2').textContent='ที่มา: '+PS_SRC;
+$('goPs').onclick=()=>{show(1);setMode('p');$('s1').scrollTo({top:0})};
+renderWheel();
+// ---------- theme ----------
+const applyTheme=t=>{if(t=='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;try{localStorage.setItem('dtm-theme',t)}catch(e){}
+ $('theme').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+ setTimeout(()=>$('tc').content=getComputedStyle(document.body).backgroundColor,0)};
+$('theme').onclick=e=>{const b=e.target.closest('button');if(b)applyTheme(b.dataset.t)};
+let th='auto';try{th=localStorage.getItem('dtm-theme')||'auto'}catch(e){}applyTheme(th);
+matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',()=>applyTheme(document.documentElement.dataset.theme||'auto'));
 
 renderMins();renderToday();renderLog();
 }

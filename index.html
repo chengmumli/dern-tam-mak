@@ -2,7 +2,8 @@
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>เดินตามมรรค</title>
-<meta name="theme-color" content="#c8742a">
+<meta name="theme-color" content="#fffaf2" id="tc">
+<script>try{var t=localStorage.getItem("dtm-theme");if(t&&t!="auto")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@500;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1.1.0">
+<link rel="stylesheet" href="style.css?v=1.2.0">
 </head><body>
 <div id="banner" class="banner" hidden></div>
 <header class="top"><small id="today"></small><h1 id="ttl">วันนี้</h1></header>
@@ -40,7 +41,7 @@
 <section class="scr" id="s1">
  <div class="card">
   <h2 id="formTitle">บันทึกใหม่</h2>
-  <div class="seg" id="mode"><button class="on" data-m="n">บันทึกทั่วไป</button><button data-m="k">แยกขันธ์ 5</button></div>
+  <div class="seg three" id="mode"><button class="on" data-m="n">ทั่วไป</button><button data-m="k">แยกขันธ์ 5</button><button data-m="p">ตามดูวงจร</button></div>
   <div id="khBox" hidden>
    <div class="small mute">เลือกเหตุการณ์ 1 อย่าง แล้วแยกดูทีละส่วน ไม่ต้องครบทุกช่อง</div>
    <label for="kEv">เหตุการณ์</label>
@@ -57,6 +58,23 @@
    <textarea id="kSak" class="short" placeholder="เช่น คิดว่าเขาไม่ชอบเรา อยากเถียงกลับ"></textarea>
    <button class="seen" id="kSeen"><span class="dot">✓</span>เห็นว่าทั้ง 5 อย่างนี้เกิดขึ้นแล้วดับไป ไม่ใช่ตัวเรา</button>
    <div class="src" id="khSrc"></div>
+  </div>
+  <div id="psBox" hidden>
+   <div class="small mute">ไล่ดูจากสิ่งที่มากระทบ จนถึงความทุกข์ แล้วดูว่ารู้ทันได้ตรงไหน</div>
+   <div class="kh"><b>ผัสสะ</b> <span class="mute">อะไรมากระทบ ทางไหน</span></div>
+   <textarea id="pPh" class="short" placeholder="เช่น เห็นข้อความเพื่อนที่ไม่ตอบ"></textarea>
+   <div class="kh"><b>เวทนา</b> <span class="mute">รู้สึกสุข ทุกข์ หรือเฉยๆ</span></div>
+   <div class="chips" id="pVed"></div>
+   <div class="kh"><b>ตัณหา</b> <span class="mute">อยากอะไร</span></div>
+   <div class="chips" id="pTan"></div>
+   <textarea id="pTanT" class="short" placeholder="เช่น อยากให้เขาตอบเร็วๆ"></textarea>
+   <div class="kh"><b>อุปาทาน</b> <span class="mute">ยึดว่าอะไร</span></div>
+   <textarea id="pUpa" class="short" placeholder="เช่น ยึดว่าเขาต้องให้ความสำคัญกับฉัน"></textarea>
+   <div class="kh"><b>ภพ ชาติ ทุกข์</b> <span class="mute">กลายเป็นอะไร ทุกข์อย่างไร</span></div>
+   <textarea id="pBh" class="short" placeholder="เช่น กลายเป็นคนถูกทอดทิ้ง น้อยใจทั้งบ่าย"></textarea>
+   <div class="kh"><b>รู้ทันได้ตรงไหน</b></div>
+   <div class="chips" id="pCut"></div>
+   <div class="src" id="psSrc"></div>
   </div>
   <label>ตอนนี้รู้สึกอย่างไร</label>
   <div class="chips" id="feel"></div>
@@ -85,6 +103,10 @@
   <button class="btn alt" id="copySum">คัดลอกสรุปสัปดาห์</button>
  </div>
  <div class="card">
+  <h2>หน้าจอ</h2>
+  <div class="seg three" id="theme"><button data-t="auto">ตามเครื่อง</button><button data-t="light">สว่าง</button><button data-t="dark">มืด</button></div>
+ </div>
+ <div class="card">
   <h2>สำรองข้อมูล</h2>
   <div class="small mute">ข้อมูลเก็บอยู่ในเครื่องนี้เท่านั้น ถ้าลบไอคอนแอป ข้อมูลจะหาย ควรสำรองเป็นประจำ</div>
   <div class="row"><button class="btn" id="expZip">สำรอง .zip</button><button class="btn alt" id="expJson">สำรอง .json</button></div>
@@ -93,14 +115,36 @@
   <div class="small mute" id="ver"></div>
  </div>
 </section>
+<section class="scr" id="s3">
+ <div class="card">
+  <h2>วงจรปฏิจจสมุปบาท</h2>
+  <div class="small mute">ทุกข์ไม่ได้เกิดลอยๆ แต่อาศัยกันเกิดขึ้นเป็นลูกโซ่ 12 ข้อ แตะแต่ละข้อเพื่ออ่าน</div>
+  <div class="wheel" id="wheel"></div>
+  <div class="psd" id="psd"></div>
+  <div class="src" id="psSrc2"></div>
+ </div>
+ <div class="card">
+  <h2>ตัดวงจรได้ที่ไหน</h2>
+  <div class="small">ในชีวิตประจำวัน ช่วงที่เห็นได้ชัดที่สุดคือ <b>ผัสสะ → เวทนา → ตัณหา</b> ถ้ารู้ทันความรู้สึกสุขหรือทุกข์ตามที่มันเป็น ไม่ปล่อยให้กลายเป็นความอยาก วงจรก็ไม่ไปต่อ</div>
+  <div class="small" style="margin-top:8px">เพราะอวิชชาดับไม่เหลือ สังขารจึงดับ ... ความดับแห่งกองทุกข์ทั้งมวลนี้ ย่อมมีด้วยอาการอย่างนี้</div>
+  <div class="src">ที่มา: เทสนาสูตร สังยุตตนิกาย นิทานวรรค เล่ม 16</div>
+  <button class="btn alt" id="goPs">ตามดูวงจรของวันนี้</button>
+ </div>
+ <div class="card">
+  <h2>ขันธ์ 5</h2>
+  <div class="small"><b>รูป</b> ย่อมสลาย · <b>เวทนา</b> ย่อมเสวยสุขทุกข์ · <b>สัญญา</b> ย่อมจำได้หมายรู้ · <b>สังขาร</b> ย่อมปรุงแต่ง · <b>วิญญาณ</b> ย่อมรู้แจ้งอารมณ์</div>
+  <div class="src">ที่มา: ขัชชนียสูตร สังยุตตนิกาย ขันธวารวรรค เล่ม 17</div>
+ </div>
+</section>
 </main>
 
 <nav class="tabs" id="tabs">
  <button class="on" data-go="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>วันนี้</button>
  <button data-go="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>บันทึก</button>
  <button data-go="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>สรุป</button>
+ <button data-go="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.6 5.6l5 5M13.4 13.4l5 5M18.4 5.6l-5 5M10.6 13.4l-5 5"/></svg>ศึกษา</button>
 </nav>
 <div class="toast" id="toast"></div>
-<script src="teachings.js?v=1.1.0"></script>
-<script src="app.js?v=1.1.0"></script>
+<script src="teachings.js?v=1.2.0"></script>
+<script src="app.js?v=1.2.0"></script>
 </body></html>
